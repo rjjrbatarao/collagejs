@@ -1,5 +1,7 @@
 # CollageJs
-A lightweight(2kb) JSON to web frontend builder. Realtime rendering of HTML elements from an array of JSON objects.
+An **AI-first HTML generator** and lightweight (~2 KB) JSON-to-frontend builder. CollageJs renders arrays of JSON objects into HTML elements in real time, giving AI agents a structured format for creating and updating interfaces.
+
+Its compact keys and reusable JSON structure can help reduce tokens in AI workflows compared with more verbose representations. Actual savings depend on the content, formatting, and tokenizer.
 
 ## About
 Collagejs builds web frontend from a defined array of JSON objects. The JSON object can be sourced from a static `.json` file, a database (MongoDB, Firebase), or an API returning JSON. Collagejs also enables you to serve elements of the HTML from several different servers — it could be from a CDN or APIs with JSON responses. Collagejs was created to support development of embedded web pages for microcontrollers, serving as a JSON-to-HTML bridge.
