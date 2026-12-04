@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollageJs Drag & Drop JSON Editor</title>
+  <script>
+!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.collagejs=t():e.collagejs=t()}(this,()=>(()=>{var e={497(e){e.exports=class{constructor(e,t=[]){this.parent_orig=e,this.data=t}get paint(){this._render(this.parent_orig,this.data)}rePaint(e,t){let o=this.parent_orig,r=e;void 0!==t&&(o=e,r=t);const n=document.getElementById(o);if(n){for(;n.hasChildNodes();)n.removeChild(n.firstChild);this._render(o,r)}}_render(e,t){const o=document.getElementById(e);o&&(Array.isArray(t)?t.forEach(e=>this._renderItem(e,o)):t&&"object"==typeof t&&this._renderItem(t,o))}_renderItem(e,t){if(!e)return;const o=e.e&&"object"==typeof e.e?e.e:e;o&&o.t&&this._buildElement(o,t)}_buildElement(e,t){const o=document.createElement(e.t),r=e.a&&"object"==typeof e.a?e.a:{};for(const[e,t]of Object.entries(r))Array.isArray(t)?o.setAttribute(e,t.join(" ")):e.includes("_")?o.setAttribute(e.replace(/_/g,"-"),t):o.setAttribute(e,t);this._appendBody(o,e.b);let n=t;if(void 0!==e.p&&null!==e.p&&""!==e.p){const t=document.getElementById(e.p);t&&(n=t)}return n.appendChild(o),o}_appendBody(e,t){null!=t&&("string"!=typeof t&&"number"!=typeof t&&"boolean"!=typeof t?Array.isArray(t)?t.forEach(t=>{this._appendChildItem(e,t)}):"object"==typeof t&&this._appendChildItem(e,t):e.textContent=String(t))}_appendChildItem(e,t){if(null!=t)if("string"!=typeof t&&"number"!=typeof t&&"boolean"!=typeof t){if("object"==typeof t){const o=t.e&&"object"==typeof t.e?t.e:t;o&&o.t&&this._buildElement(o,e)}}else e.appendChild(document.createTextNode(String(t)))}}}};const t={};return function o(r){const n=t[r];if(void 0!==n)return n.exports;const i=t[r]={exports:{}};return e[r](i,i.exports,o),i.exports}(497)})());
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f5f7fb; color: #1f2937; }
+    .app { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; min-height: 100vh; }
+    .panel { background: #fff; border: 1px solid #dbe2ea; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+    .panel h2 { margin: 0; padding: 12px 14px; font-size: 14px; letter-spacing: .02em; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+    .panel .body { padding: 14px; overflow: auto; flex: 1; }
+    #canvas { min-height: 420px; padding: 8px; border: 1px dashed #cbd5e1; border-radius: 8px; background: #fcfdff; }
+    #canvas [data-cid] { cursor: grab; transition: outline-color .12s, background-color .12s; }
+    #canvas [data-cid].dragging { opacity: .45; }
+    #canvas [data-cid].drop-before { outline: 2px solid #3b82f6; outline-offset: -2px; box-shadow: inset 0 3px 0 #3b82f6; }
+    #canvas [data-cid].drop-after { outline: 2px solid #3b82f6; outline-offset: -2px; box-shadow: inset 0 -3px 0 #3b82f6; }
+    #canvas [data-cid].drop-left { outline: 2px solid #3b82f6; outline-offset: -2px; box-shadow: inset 3px 0 0 #3b82f6; }
+    #canvas [data-cid].drop-right { outline: 2px solid #3b82f6; outline-offset: -2px; box-shadow: inset -3px 0 0 #3b82f6; }
+    #canvas [data-cid].drop-inside { outline: 2px dashed #10b981; outline-offset: -2px; background-color: rgba(16,185,129,.06); }
+    #canvas [data-cid].editing { cursor: text; outline: 2px solid #f59e0b; outline-offset: -2px; background: #fffbeb; }
+    .hint { font-size: 12px; color: #6b7280; margin-bottom: 10px; line-height: 1.4; }
+    pre { margin: 0; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .toolbar { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #e5e7eb; background: #fff; }
+    button { border: 1px solid #cbd5e1; background: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    button:hover { background: #f3f4f6; }
+    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <h2>Drag & Drop Canvas (CollageJs Rendered)</h2>
+      <div class="toolbar">
+        <button id="resetBtn">Reset JSON</button>
+        <button id="addBtn">Add Block</button>
+        <button id="addRowBtn">Add Row</button>
+        <button id="addColBtn">Add Column</button>
+      </div>
+      <div class="body">
+        <div class="hint">Drag any rendered element and drop it on another element. Drop near top/bottom/left/right edge to reorder as a sibling, or drop in the middle to nest inside. Double-click text to edit it inline (Enter or blur to save). Use Add Row/Add Column for flex layouts.</div>
+        <div id="canvas"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Live CollageJs JSON</h2>
+      <div class="body">
+        <pre id="jsonOut"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const Collage = collagejs;
+
+    const INITIAL_JSON = [
+      {
+        e: {
+          t: "div",
+          a: { class: "page", style: "padding:12px; background:#ffffff; border:1px solid #e5e7eb; border-radius:8px;" },
+          b: [
+            {
+              e: {
+                t: "h2",
+                a: { style: "margin:0 0 8px 0; font-size:20px;" },
+                b: "Drag & Drop CollageJs"
+              }
+            },
+            {
+              e: {
+                t: "p",
+                a: { style: "margin:0 0 12px 0; color:#4b5563;" },
+                b: "Move blocks around. The JSON tree updates on every drop."
+              }
+            },
+            {
+              e: {
+                t: "div",
+                a: { class: "column", style: "padding:10px; margin:8px 0; background:#eef2ff; border-radius:8px;" },
+                b: [
+                  { e: { t: "h3", a: { style: "margin:0 0 8px 0; font-size:16px;" }, b: "Column A" } },
+                  { e: { t: "div", a: { class: "card", style: "padding:10px; margin:6px 0; background:#fff; border:1px solid #c7d2fe; border-radius:6px;" }, b: "Card A1" } },
+                  { e: { t: "div", a: { class: "card", style: "padding:10px; margin:6px 0; background:#fff; border:1px solid #c7d2fe; border-radius:6px;" }, b: "Card A2" } }
+                ]
+              }
+            },
+            {
+              e: {
+                t: "div",
+                a: { class: "column", style: "padding:10px; margin:8px 0; background:#ecfeff; border-radius:8px;" },
+                b: [
+                  { e: { t: "h3", a: { style: "margin:0 0 8px 0; font-size:16px;" }, b: "Column B" } },
+                  { e: { t: "div", a: { class: "card", style: "padding:10px; margin:6px 0; background:#fff; border:1px solid #a5f3fc; border-radius:6px;" }, b: "Card B1" } },
+                  { e: { t: "div", a: { class: "card", style: "padding:10px; margin:6px 0; background:#fff; border:1px solid #a5f3fc; border-radius:6px;" }, b: "Card B2" } }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ];
+
+    let collageJson = JSON.parse(JSON.stringify(INITIAL_JSON));
+    let cidCounter = 1;
+    let draggedCid = null;
+    let editingCid = null;
+
+    const canvasEl = document.getElementById('canvas');
+    const jsonOut = document.getElementById('jsonOut');
+    const collage = new Collage('canvas', []);
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function annotate(node, path) {
+      // node is {e:{...}}
+      if (!node || !node.e) return;
+      const cid = 'c' + (cidCounter++);
+      node.e.a = node.e.a || {};
+      node.e.a.data_cid = cid;
+      node.e.a.draggable = 'true';
+      const b = node.e.b;
+      if (Array.isArray(b)) {
+        b.forEach((child, i) => annotate(child, path.concat(i)));
+      } else if (b && typeof b === 'object' && b.e) {
+        annotate(b, path.concat(0));
+      }
+    }
+
+    function annotateTree(tree) {
+      cidCounter = 1;
+      const copy = deepClone(tree);
+      copy.forEach((n, i) => annotate(n, [i]));
+      return copy;
+    }
+
+    function stripInternal(node) {
+      if (!node || !node.e) return node;
+      const out = { e: { t: node.e.t } };
+      const a = { ...(node.e.a || {}) };
+      delete a.data_cid;
+      delete a.draggable;
+      out.e.a = a;
+      const b = node.e.b;
+      if (Array.isArray(b)) {
+        out.e.b = b.map(stripInternal);
+      } else if (b && typeof b === 'object' && b.e) {
+        out.e.b = stripInternal(b);
+      } else if (b !== undefined) {
+        out.e.b = b;
+      }
+      if (node.e.p !== undefined) out.e.p = node.e.p;
+      return out;
+    }
+
+    function displayJson(tree) {
+      return tree.map(stripInternal);
+    }
+
+    function findNodeAndParent(tree, cid, parent=null, key=null, index=null) {
+      for (let i = 0; i < tree.length; i++) {
+        const node = tree[i];
+        if (node && node.e && node.e.a && node.e.a.data_cid === cid) {
+          return { node, parentArray: tree, index: i };
+        }
+        const b = node?.e?.b;
+        if (Array.isArray(b)) {
+          const found = findNodeAndParent(b, cid, node, 'b', i);
+          if (found) return found;
+        } else if (b && typeof b === 'object' && b.e) {
+          if (b.e.a && b.e.a.data_cid === cid) {
+            return { node: b, parentArray: [b], index: 0, singleWrapper: { owner: node.e, key: 'b' } };
+          }
+          const tmp = [b];
+          const found = findNodeAndParent(tmp, cid, node, 'b', 0);
+          if (found) {
+            if (found.parentArray === tmp) found.singleWrapper = { owner: node.e, key: 'b' };
+            return found;
+          }
+        }
+      }
+      return null;
+    }
+
+    function isDescendant(tree, ancestorCid, targetCid) {
+      const found = findNodeAndParent(tree, ancestorCid);
+      if (!found) return false;
+      let contains = false;
+      function walk(node) {
+        if (!node || !node.e) return;
+        if (node.e.a && node.e.a.data_cid === targetCid) contains = true;
+        const b = node.e.b;
+        if (Array.isArray(b)) b.forEach(walk);
+        else if (b && typeof b === 'object' && b.e) walk(b);
+      }
+      walk(found.node);
+      return contains;
+    }
+
+    function normalizeBodyToArray(owner, key) {
+      const b = owner[key];
+      if (Array.isArray(b)) return b;
+      if (b && typeof b === 'object' && b.e) {
+        owner[key] = [b];
+        return owner[key];
+      }
+      if (b === undefined || b === null || b === '') {
+        owner[key] = [];
+        return owner[key];
+      }
+      // primitive text body: convert to array with text? keep simple: wrap into array with original as first? 
+      // Better preserve primitive as a text node cannot be represented; we'll make array with a span.
+      owner[key] = [{ e: { t: 'span', a: {}, b: b } }];
+      return owner[key];
+    }
+
+    function removeByCid(tree, cid) {
+      const loc = findNodeAndParent(tree, cid);
+      if (!loc) return null;
+      const [removed] = loc.parentArray.splice(loc.index, 1);
+      // If parentArray was created from singleWrapper normalization, write back
+      if (loc.singleWrapper) {
+        const arr = loc.parentArray;
+        loc.singleWrapper.owner[loc.singleWrapper.key] = arr.length === 1 ? arr[0] : arr;
+      }
+      // Clean up empty arrays? keep as empty array
+      return removed;
+    }
+
+    function insertRelative(tree, targetCid, nodeToInsert, mode) {
+      const loc = findNodeAndParent(tree, targetCid);
+      if (!loc) return false;
+
+      if (mode === 'inside') {
+        const targetNode = loc.node;
+        targetNode.e.b = targetNode.e.b === undefined ? [] : targetNode.e.b;
+        const arr = normalizeBodyToArray(targetNode.e, 'b');
+        arr.push(nodeToInsert);
+        return true;
+      }
+
+      // before/after as sibling
+      let parentArray = loc.parentArray;
+      let index = loc.index;
+      // if target was in a singleWrapper, normalize it
+      if (loc.singleWrapper) {
+        parentArray = normalizeBodyToArray(loc.singleWrapper.owner, loc.singleWrapper.key);
+        // find target again in normalized array
+        index = parentArray.findIndex(n => n?.e?.a?.data_cid === targetCid);
+        if (index < 0) index = parentArray.length;
+      }
+      const insertIndex = mode === 'before' ? index : index + 1;
+      parentArray.splice(insertIndex, 0, nodeToInsert);
+      return true;
+    }
+
+    function render() {
+      const annotated = annotateTree(collageJson);
+      collage.rePaint(annotated);
+      jsonOut.textContent = JSON.stringify(displayJson(collageJson), null, 2);
+      bindDnD();
+    }
+
+    function clearDropClasses() {
+      canvasEl.querySelectorAll('.drop-before,.drop-after,.drop-left,.drop-right,.drop-inside,.dragging').forEach(el => {
+        el.classList.remove('drop-before','drop-after','drop-left','drop-right','drop-inside','dragging');
+      });
+    }
+
+    function bindDnD() {
+      const nodes = canvasEl.querySelectorAll('[data-cid]');
+      nodes.forEach(el => {
+        el.addEventListener('dragstart', onDragStart);
+        el.addEventListener('dragend', onDragEnd);
+        el.addEventListener('dragover', onDragOver);
+        el.addEventListener('dragleave', onDragLeave);
+        el.addEventListener('drop', onDrop);
+        el.addEventListener('dblclick', onDblClick);
+      });
+    }
+
+    function findJsonNodeByCid(tree, cid) {
+      for (const node of tree) {
+        if (node?.e?.a?.data_cid === cid) return node;
+        const b = node?.e?.b;
+        if (Array.isArray(b)) { const f = findJsonNodeByCid(b, cid); if (f) return f; }
+        else if (b && b.e) { const f = findJsonNodeByCid([b], cid); if (f) return f; }
+      }
+      return null;
+    }
+
+    function onDblClick(e) {
+      e.stopPropagation();
+      const el = e.currentTarget;
+      const cid = el.getAttribute('data-cid');
+      if (!cid) return;
+      // Find in currently rendered annotated tree (cids match last render)
+      const annotated = annotateTree(collageJson);
+      const node = findJsonNodeByCid(annotated, cid);
+      if (!node) return;
+      const b = node.e.b;
+      // Only edit simple text leaf nodes
+      if (b !== undefined && typeof b !== 'string' && typeof b !== 'number' && typeof b !== 'boolean') return;
+
+      editingCid = cid;
+      el.setAttribute('draggable', 'false');
+      el.classList.add('editing');
+      el.contentEditable = 'true';
+      el.focus();
+
+      // select all text
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      function save() {
+        if (editingCid !== cid) return;
+        editingCid = null;
+        el.contentEditable = 'false';
+        el.setAttribute('draggable', 'true');
+        el.classList.remove('editing');
+        const newText = el.innerText;
+        // Update clean JSON: re-find by cid in fresh annotated tree
+        const working = annotateTree(collageJson);
+        const target = findJsonNodeByCid(working, cid);
+        if (target) {
+          target.e.b = newText;
+          collageJson = displayJson(working);
+        }
+        render();
+      }
+
+      function cancel() {
+        if (editingCid !== cid) return;
+        editingCid = null;
+        el.contentEditable = 'false';
+        el.setAttribute('draggable', 'true');
+        el.classList.remove('editing');
+        render();
+      }
+
+      el.addEventListener('blur', save, { once: true });
+      el.addEventListener('keydown', function onKey(ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); }
+        if (ev.key === 'Escape') { ev.preventDefault(); el.removeEventListener('blur', save); cancel(); }
+      });
+    }
+
+    function onDragStart(e) {
+      if (editingCid) { e.preventDefault(); return; }
+      const cid = e.currentTarget.getAttribute('data-cid');
+      draggedCid = cid;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', cid);
+      e.currentTarget.classList.add('dragging');
+      e.stopPropagation();
+    }
+
+    function onDragEnd(e) {
+      draggedCid = null;
+      clearDropClasses();
+    }
+
+    function getDropMode(e, el) {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const w = rect.width || 1;
+      const h = rect.height || 1;
+      const distances = [
+        { mode: 'before', d: y, threshold: h * 0.25 },
+        { mode: 'after',  d: h - y, threshold: h * 0.25 },
+        { mode: 'left',   d: x, threshold: w * 0.25 },
+        { mode: 'right',  d: w - x, threshold: w * 0.25 },
+      ].filter(x => x.d <= x.threshold).sort((a,b) => a.d - b.d);
+      if (distances.length > 0) return distances[0].mode;
+      return 'inside';
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = e.currentTarget;
+      const targetCid = target.getAttribute('data-cid');
+      if (!draggedCid || !targetCid || draggedCid === targetCid) return;
+      if (isDescendant(annotateTree(collageJson), draggedCid, targetCid)) return;
+      clearDropClasses();
+      const mode = getDropMode(e, target);
+      target.classList.add('drop-' + mode);
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove('drop-before','drop-after','drop-left','drop-right','drop-inside');
+    }
+
+    function onDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetCid = e.currentTarget.getAttribute('data-cid');
+      const sourceCid = draggedCid || e.dataTransfer.getData('text/plain');
+      clearDropClasses();
+      if (!sourceCid || !targetCid || sourceCid === targetCid) return;
+      if (isDescendant(annotateTree(collageJson), sourceCid, targetCid)) return;
+
+      const visualMode = getDropMode(e, e.currentTarget);
+      const insertMode = (visualMode === 'left') ? 'before' : (visualMode === 'right') ? 'after' : visualMode;
+      const working = annotateTree(collageJson);
+      const removed = removeByCid(working, sourceCid);
+      if (!removed) return;
+      const ok = insertRelative(working, targetCid, removed, insertMode);
+      if (!ok) return;
+      collageJson = displayJson(working);
+      render();
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      collageJson = deepClone(INITIAL_JSON);
+      render();
+    });
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const n = Math.floor(Math.random() * 900 + 100);
+      collageJson[0].e.b.push({
+        e: {
+          t: 'div',
+          a: { class: 'card', style: 'padding:10px; margin:6px 0; background:#fff; border:1px solid #d1d5db; border-radius:6px;' },
+          b: 'New block ' + n
+        }
+      });
+      render();
+    });
+
+    function addContainer(direction) {
+      const isRow = direction === 'row';
+      collageJson[0].e.b.push({
+        e: {
+          t: 'div',
+          a: {
+            class: isRow ? 'row-container' : 'column-container',
+            style: `display:flex; flex-direction:${direction}; gap:8px; padding:10px; margin:8px 0; background:${isRow ? '#f0fdf4' : '#fefce8'}; border:1px dashed ${isRow ? '#86efac' : '#fde047'}; border-radius:8px; min-height:48px;`
+          },
+          b: [
+            { e: { t: 'div', a: { style: 'padding:8px 10px; background:#fff; border:1px solid #d1d5db; border-radius:6px; flex:1;' }, b: isRow ? 'Row item 1' : 'Column item 1' } },
+            { e: { t: 'div', a: { style: 'padding:8px 10px; background:#fff; border:1px solid #d1d5db; border-radius:6px; flex:1;' }, b: isRow ? 'Row item 2' : 'Column item 2' } }
+          ]
+        }
+      });
+      render();
+    }
+
+    document.getElementById('addRowBtn').addEventListener('click', () => addContainer('row'));
+    document.getElementById('addColBtn').addEventListener('click', () => addContainer('column'));
+
+    render();
+  </script>
+</body>
+</html>

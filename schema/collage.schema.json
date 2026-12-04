@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/rjjrbatarao/collagejs/schema/collage.schema.json",
+  "title": "CollageJs Document",
+  "description": "A CollageJs document is an array of element objects that can be rendered to HTML.",
+  "type": "array",
+  "items": { "$ref": "#/definitions/elementWrapper" },
+  "definitions": {
+    "elementWrapper": {
+      "type": "object",
+      "required": ["e"],
+      "additionalProperties": false,
+      "properties": {
+        "e": { "$ref": "#/definitions/elementDef" }
+      }
+    },
+    "elementDef": {
+      "type": "object",
+      "required": ["t"],
+      "additionalProperties": true,
+      "properties": {
+        "t": {
+          "type": "string",
+          "minLength": 1,
+          "description": "HTML tag name, e.g. div, span, section, img, script."
+        },
+        "a": {
+          "type": "object",
+          "description": "HTML attributes. Values may be string, number, boolean, or array of strings/numbers. Array values are joined with spaces. Attribute keys containing underscores are converted to hyphens at render time.",
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" },
+              {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    { "type": "string" },
+                    { "type": "number" }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "b": {
+          "description": "Body/content. String/number/boolean for text content, element object for a single child, or array for multiple children/mixed content.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" },
+            { "$ref": "#/definitions/elementWrapper" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/definitions/bodyChild" }
+            }
+          ]
+        },
+        "p": {
+          "type": "string",
+          "description": "Legacy/optional. Explicit parent DOM element id. Prefer nesting children inside b."
+        }
+      }
+    },
+    "bodyChild": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "$ref": "#/definitions/elementWrapper" }
+      ]
+    }
+  }
+}

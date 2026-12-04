@@ -19,7 +19,8 @@
   <body id="body_id">
     <script>
       const Collage = collagejs;
-      //compare this with https://getbootstrap.com/docs/4.0/examples/starter-template/#
+      // Seamless nesting: children are placed inside b, just like HTML hierarchy.
+      // No p keys or parent IDs required for nesting.
       let body_json = [
         {
           e: {
@@ -32,24 +33,18 @@
                 "bg-dark",
                 "fixed-top",
               ],
-              id: "nav_1",
             },
             b: [
               {
                 e: {
                   t: "a",
-                  p: "nav_1",
-                  a: {
-                    class: ["navbar-brand"],
-                    href: "#",
-                  },
+                  a: { class: ["navbar-brand"], href: "#" },
                   b: "Navbar",
                 },
               },
               {
                 e: {
                   t: "button",
-                  p: "nav_1",
                   a: {
                     class: ["navbar-toggler"],
                     type: "button",
@@ -58,15 +53,11 @@
                     aria_controls: "navbarsExampleDefault",
                     aria_expanded: "false",
                     aria_label: "Toggle navigation",
-                    id: "btn_1",
-                    href: "#",
                   },
                   b: {
                     e: {
                       t: "span",
-                      a: {
-                        class: ["navbar-toggler-icon"],
-                      },
+                      a: { class: ["navbar-toggler-icon"] },
                       b: "",
                     },
                   },
@@ -75,37 +66,24 @@
               {
                 e: {
                   t: "div",
-                  p: "nav_1",
                   a: {
                     class: ["collapse", "navbar-collapse"],
-                    id: "div_1",
+                    id: "navbarsExampleDefault",
                   },
                   b: [
                     {
                       e: {
                         t: "ul",
-                        p: "div_1",
-                        a: {
-                          class: ["navbar-nav mr-auto"],
-                          id: "ul_1",
-                        },
+                        a: { class: ["navbar-nav", "mr-auto"] },
                         b: [
                           {
                             e: {
                               t: "li",
-                              p: "ul_1",
-                              a: {
-                                class: ["nav-item", "active"],
-                                id: "li_1",
-                              },
+                              a: { class: ["nav-item", "active"] },
                               b: {
                                 e: {
                                   t: "a",
-                                  a: {
-                                    class: ["nav-link"],
-                                    id: "a_1",
-                                    href: "#",
-                                  },
+                                  a: { class: ["nav-link"], href: "#" },
                                   b: "Home",
                                 },
                               },
@@ -114,19 +92,11 @@
                           {
                             e: {
                               t: "li",
-                              p: "ul_1",
-                              a: {
-                                class: ["nav-item"],
-                                id: "li_2",
-                              },
+                              a: { class: ["nav-item"] },
                               b: {
                                 e: {
                                   t: "a",
-                                  a: {
-                                    class: ["nav-link"],
-                                    id: "a_2",
-                                    href: "#",
-                                  },
+                                  a: { class: ["nav-link"], href: "#" },
                                   b: "Link",
                                 },
                               },
@@ -135,19 +105,11 @@
                           {
                             e: {
                               t: "li",
-                              p: "ul_1",
-                              a: {
-                                class: ["nav-item"],
-                                id: "li_3",
-                              },
+                              a: { class: ["nav-item"] },
                               b: {
                                 e: {
                                   t: "a",
-                                  a: {
-                                    class: ["nav-link", "disabled"],
-                                    id: "a_3",
-                                    href: "#",
-                                  },
+                                  a: { class: ["nav-link", "disabled"], href: "#" },
                                   b: "Disabled",
                                 },
                               },
@@ -156,17 +118,12 @@
                           {
                             e: {
                               t: "li",
-                              p: "ul_1",
-                              a: {
-                                class: ["nav-item", "dropdown"],
-                                id: "li_4",
-                              },
+                              a: { class: ["nav-item", "dropdown"] },
                               b: {
                                 e: {
                                   t: "a",
                                   a: {
                                     class: ["nav-link", "dropdown-toggle"],
-                                    id: "a_4",
                                     href: "http://example.com",
                                     data_toggle: "dropdown",
                                     aria_haspopup: "true",
@@ -183,16 +140,11 @@
                     {
                       e: {
                         t: "form",
-                        p: "div_1",
-                        a: {
-                          class: ["form-inline", "my-2", "my-lg-0"],
-                          id: "form_1",
-                        },
+                        a: { class: ["form-inline", "my-2", "my-lg-0"] },
                         b: [
                           {
                             e: {
                               t: "input",
-                              p: "form_1",
                               a: {
                                 class: ["form-control", "mr-sm-2"],
                                 type: "text",
@@ -205,7 +157,6 @@
                           {
                             e: {
                               t: "button",
-                              p: "form_1",
                               a: {
                                 class: [
                                   "btn",
@@ -230,43 +181,29 @@
         {
           e: {
             t: "main",
-            a: {
-              role: "main",
-              class: "container",
-              id: "main_id",
-            },
-            b: [
-              {
-                e: {
-                  t: "div",
-                  p: "main_id",
-                  a: {
-                    class: "starter-template",
-                    id: "str_id",
+            a: { role: "main", class: "container" },
+            b: {
+              e: {
+                t: "div",
+                a: { class: "starter-template" },
+                b: [
+                  {
+                    e: {
+                      t: "h1",
+                      a: {},
+                      b: "Bootstrap starter template",
+                    },
                   },
-                  b: [
-                    {
-                      e: {
-                        t: "h1",
-                        p: "str_id",
-                        a: {}, // case where attribute is empty
-                        b: "Bootstrap starter template",
-                      },
+                  {
+                    e: {
+                      t: "p",
+                      a: { class: "lead" },
+                      b: "Use this document as a way to quickly start any new project.\n All you get is this text and a mostly barebones HTML document.",
                     },
-                    {
-                      e: {
-                        t: "p",
-                        p: "str_id",
-                        a: {
-                          class: "lead",
-                        },
-                        b: "Use this document as a way to quickly start any new project.\n All you get is this text and a mostly barebones HTML document.",
-                      },
-                    },
-                  ],
-                },
+                  },
+                ],
               },
-            ],
+            },
           },
         },
       ];

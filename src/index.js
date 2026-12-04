@@ -1,91 +1,113 @@
 class Collage {
   constructor(parent_id, data_object = []) {
-    this.parent = parent_id;
-    this.data = data_object;
     this.parent_orig = parent_id;
-    this.previous_index = 0;
+    this.data = data_object;
   }
+
   get paint() {
-    this.traverseObject(this.data, "");
+    this._render(this.parent_orig, this.data);
   }
+
   /*
-	rebuild element without reload by 
-	specifying the new json, used for 
-	whole json object
-  */  
-  rePaint(new_data) {
-    var elements = document.getElementById(this.parent_orig);
-    while (elements.hasChildNodes()) {
-      elements.removeChild(elements.firstChild);
-    }
-    this.traverseObject(new_data, "");
-  }
-  /*
-	rebuild element without reload by 
-	specifying parent id and the new json
-	used for json object parts
-  */  
-  rePaint(parent_id, new_data) {
-    var elements = document.getElementById(parent_id);
-    while (elements.hasChildNodes()) {
-      elements.removeChild(elements.firstChild);
-    }
-    this.traverseObject(new_data, "");
-  }
-  /*
-  Element builder for the collagejs json format e,t,p,a,b keys short for etpab
-  Create attributes specified in json as 'a' key
+    Rebuild element without reload.
+    Supports:
+      rePaint(new_data)
+      rePaint(parent_id, new_data)
   */
-  makeDomElement(parent_id, obj) {
-    var attribute_key = Object.keys(obj.a);
-    var attribute_value = Object.values(obj.a);
-    var el = document.createElement(obj.t);
-    attribute_key.forEach((item, index) => {
-      if (Array.isArray(attribute_value[index])) {
-        el.setAttribute(attribute_key[index], attribute_value[index].join(" "));
+  rePaint(parent_id_or_data, maybe_data) {
+    let targetId = this.parent_orig;
+    let data = parent_id_or_data;
+    if (maybe_data !== undefined) {
+      targetId = parent_id_or_data;
+      data = maybe_data;
+    }
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    while (target.hasChildNodes()) {
+      target.removeChild(target.firstChild);
+    }
+    this._render(targetId, data);
+  }
+
+  _render(parentId, data) {
+    const parentEl = document.getElementById(parentId);
+    if (!parentEl) return;
+    if (Array.isArray(data)) {
+      data.forEach((item) => this._renderItem(item, parentEl));
+    } else if (data && typeof data === "object") {
+      this._renderItem(data, parentEl);
+    }
+  }
+
+  _renderItem(item, parentEl) {
+    if (!item) return;
+    // Support both {e:{...}} wrapper and direct element def for flexibility
+    const def = item.e && typeof item.e === "object" ? item.e : item;
+    if (!def || !def.t) return;
+    this._buildElement(def, parentEl);
+  }
+
+  _buildElement(def, parentEl) {
+    const el = document.createElement(def.t);
+
+    // Apply attributes
+    const attrs = def.a && typeof def.a === "object" ? def.a : {};
+    for (const [key, value] of Object.entries(attrs)) {
+      if (Array.isArray(value)) {
+        el.setAttribute(key, value.join(" "));
+      } else if (key.includes("_")) {
+        // Support data_xxx -> data-xxx (and other underscore-to-dash attrs)
+        el.setAttribute(key.replace(/_/g, "-"), value);
       } else {
-        if (item == "id") {
-          this.parent = attribute_value[index];
-        }
-        if (attribute_key[index].includes("_")) {
-          var replace_key = attribute_key[index].replace("_", "-"); // for data-*
-          el.setAttribute(replace_key, attribute_value[index]);
-        } else {
-          el.setAttribute(attribute_key[index], attribute_value[index]);
-        }
+        el.setAttribute(key, value);
       }
-    });
-    if (obj["p"] !== undefined) {
-      parent_id = obj.p;
     }
-    if (typeof obj.b == "string") {
-      el.innerText = obj.b;
+
+    // Handle body/content
+    this._appendBody(el, def.b);
+
+    // Determine parent: explicit p key takes precedence for backward compatibility
+    let target = parentEl;
+    if (def.p !== undefined && def.p !== null && def.p !== "") {
+      const explicitParent = document.getElementById(def.p);
+      if (explicitParent) target = explicitParent;
     }
-    document.getElementById(parent_id).appendChild(el);
+
+    target.appendChild(el);
+    return el;
   }
-  /*
-  The traverseObject was a modified flatten code by Bergi stackoverflow answer in Sept 30 2013
-  https://stackoverflow.com/questions/19098797/fastest-way-to-flatten-un-flatten-nested-json-objects
-  */
-  traverseObject(cur, prop) {
-    if (Object(cur) !== cur) {
-    } else if (Array.isArray(cur)) {
-      for (var i = 0, l = cur.length; i < l; i++) {
-        this.traverseObject(cur[i], prop + i);
-      }
-    } else {
-      for (var p in cur) {
-        if (p == "t") {
-          var element_idx = prop.split(".");
-          var element_index = parseInt(element_idx[0]);
-          if (this.previous_index == element_index) {
-            this.makeDomElement(this.parent, cur);
-          } else {
-            this.previous_index = element_index;
-            this.makeDomElement(this.parent_orig, cur);
-          }
-        }
-        this.traverseObject(cur[p], prop ? prop + "." + p : p);
+
+  _appendBody(el, body) {
+    if (body === undefined || body === null) return;
+
+    if (typeof body === "string" || typeof body === "number" || typeof body === "boolean") {
+      el.textContent = String(body);
+      return;
+    }
+
+    if (Array.isArray(body)) {
+      body.forEach((child) => {
+        this._appendChildItem(el, child);
+      });
+      return;
+    }
+
+    if (typeof body === "object") {
+      this._appendChildItem(el, body);
+    }
+  }
+
+  _appendChildItem(el, child) {
+    if (child === null || child === undefined) return;
+    if (typeof child === "string" || typeof child === "number" || typeof child === "boolean") {
+      // Append text node for primitive children in arrays
+      el.appendChild(document.createTextNode(String(child)));
+      return;
+    }
+    if (typeof child === "object") {
+      const def = child.e && typeof child.e === "object" ? child.e : child;
+      if (def && def.t) {
+        this._buildElement(def, el);
       }
     }
   }

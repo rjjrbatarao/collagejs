@@ -1,0 +1,84 @@
+[
+  {
+    "e": {
+      "t": "div",
+      "a": { "class": ["page"] },
+      "b": [
+        {
+          "e": {
+            "t": "header",
+            "a": { "class": ["hero"], "role": "banner" },
+            "b": [
+              { "e": { "t": "nav", "a": { "class": ["nav"] }, "b": [
+                { "e": { "t": "a", "a": { "class": ["brand"], "href": "#" }, "b": "CollageJs" } },
+                { "e": { "t": "div", "a": { "class": ["nav-links"] }, "b": [
+                  { "e": { "t": "a", "a": { "href": "#features" }, "b": "Features" } },
+                  { "e": { "t": "a", "a": { "href": "#contact" }, "b": "Contact" } }
+                ] } }
+              ] } },
+              { "e": { "t": "h1", "a": {}, "b": "Build complex pages from JSON" } },
+              { "e": { "t": "p", "a": { "class": ["lead"] }, "b": "CollageJs lets AI and humans compose HTML as structured, nestable JSON." } },
+              { "e": { "t": "a", "a": { "class": ["btn", "btn-primary"], "href": "#features" }, "b": "Explore features" } }
+            ]
+          }
+        },
+        {
+          "e": {
+            "t": "main",
+            "a": { "class": ["content"] },
+            "b": [
+              {
+                "e": {
+                  "t": "section",
+                  "a": { "id": "features", "class": ["features"] },
+                  "b": [
+                    { "e": { "t": "h2", "a": {}, "b": "Features" } },
+                    { "e": { "t": "div", "a": { "class": ["grid"] }, "b": [
+                      { "e": { "t": "article", "a": { "class": ["card"] }, "b": [
+                        { "e": { "t": "h3", "a": {}, "b": "Seamless nesting" } },
+                        { "e": { "t": "p", "a": {}, "b": "Nest children inside b, just like HTML." } }
+                      ] } },
+                      { "e": { "t": "article", "a": { "class": ["card"] }, "b": [
+                        { "e": { "t": "h3", "a": {}, "b": "AI-friendly schema" } },
+                        { "e": { "t": "p", "a": {}, "b": "Predictable JSON structure for LLM generation." } }
+                      ] } },
+                      { "e": { "t": "article", "a": { "class": ["card"] }, "b": [
+                        { "e": { "t": "h3", "a": {}, "b": "MCP-ready" } },
+                        { "e": { "t": "p", "a": {}, "b": "Designed for tool-based rendering and artifact URLs." } }
+                      ] } }
+                    ] } }
+                  ]
+                }
+              },
+              {
+                "e": {
+                  "t": "section",
+                  "a": { "id": "contact", "class": ["contact"] },
+                  "b": [
+                    { "e": { "t": "h2", "a": {}, "b": "Contact" } },
+                    { "e": { "t": "form", "a": { "class": ["contact-form"] }, "b": [
+                      { "e": { "t": "label", "a": { "for": "name" }, "b": "Name" } },
+                      { "e": { "t": "input", "a": { "id": "name", "type": "text", "name": "name", "placeholder": "Your name" }, "b": "" } },
+                      { "e": { "t": "label", "a": { "for": "email" }, "b": "Email" } },
+                      { "e": { "t": "input", "a": { "id": "email", "type": "email", "name": "email", "placeholder": "you@example.com" }, "b": "" } },
+                      { "e": { "t": "button", "a": { "type": "submit", "class": ["btn", "btn-primary"] }, "b": "Send" } }
+                    ] } }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "e": {
+            "t": "footer",
+            "a": { "class": ["site-footer"] },
+            "b": [
+              { "e": { "t": "p", "a": {}, "b": "Built with CollageJs." } }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

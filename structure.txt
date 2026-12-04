@@ -1,30 +1,30 @@
-element structure
+CollageJs element structure
+
+Top-level is an array of element objects:
 [
-{
-    tag0 : 
-    {
-        a: {
-            attributes classes id etc .....
-        },
-        b: {
-            tag1 : 
-            {
-                a: {
-                    attributes .....
-                },
-                b: {
-                    tag2: ....
-                }
-            }
-        },
-        {
-            tag3: .....
-        }
+  {
+    e: {
+      t: "div",            // tag
+      a: { ... },          // attributes (optional)
+      b: "text or children" // body (optional)
     }
-},
-{
-    tag4: .....
-}
+  }
 ]
-element block is array, a key are attributes, and b is body
-tagx are div span p a or any valid html tags
+
+- e: element wrapper object
+- t: HTML tag name
+- a: attributes object (values can be string or array; underscore keys become hyphens)
+- b: body - can be a string/number, a single element object, or an array of element objects
+- p: (optional, legacy) parent element id for backward compatibility; prefer nesting in b
+
+Nesting is seamless - place children inside b, just like HTML:
+{
+  e: {
+    t: "div",
+    a: { class: "container" },
+    b: [
+      { e: { t: "h1", a: {}, b: "Title" } },
+      { e: { t: "p", a: {}, b: "Paragraph" } }
+    ]
+  }
+}
